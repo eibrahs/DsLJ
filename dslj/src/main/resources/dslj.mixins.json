@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.eibrahs.dslj.mixin",
+  "mixins": [
+  ],
+  "client": [
+  ],
+  "server": [],
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

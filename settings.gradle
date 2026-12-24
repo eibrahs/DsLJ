@@ -1,0 +1,17 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+    }
+    plugins {
+        id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+        id 'java-library'
+        id 'maven-publish'
+        id 'net.neoforged.moddev' version '2.0.144' apply false
+        id 'idea'
+    }
+}
+
+rootProject.name = 'DsLJ'
+
+include 'dslj'
+include 'runtime_ds'

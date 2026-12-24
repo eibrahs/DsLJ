@@ -1,0 +1,5 @@
+{
+  "dslj.keybind.longjump": "Long Jump",
+  "item.dslj.longjump_grant": "LongJump Grant",
+  "dslj.gui.longjump_grant_gained": "You feel empowered with the ability to longjump."
+}

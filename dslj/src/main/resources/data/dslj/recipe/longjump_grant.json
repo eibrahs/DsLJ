@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "dslj:longjump_grant",
+  "key": {
+    "#": {
+      "item": "minecraft:leather"
+    },
+    "*": {
+      "item": "minecraft:wind_charge"
+    }
+  },
+  "pattern": [
+    "###",
+    "#*#",
+    "###"
+  ],
+  "result": {
+    "id": "dslj:longjump_grant"
+  },
+  "show_notification": true
+}
