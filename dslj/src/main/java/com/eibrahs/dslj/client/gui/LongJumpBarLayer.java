@@ -2,7 +2,6 @@ package com.eibrahs.dslj.client.gui;
 
 import com.eibrahs.dslj.DsLJConfig;
 import com.eibrahs.dslj.DsLongJump;
-import com.eibrahs.dslj.registry.DsLongJumpAttachments;
 import com.eibrahs.dslj.attachment.LongJump;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -12,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.NotNull;
 
 public class LongJumpBarLayer implements LayeredDraw.Layer{
     private static final ResourceLocation LJ_BAR = DsLongJump.getResource("hud/ljbar");
@@ -19,7 +19,7 @@ public class LongJumpBarLayer implements LayeredDraw.Layer{
     public static final int Bar_Height = 2;
     public static int Bar_Num;
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+    public void render(@NotNull GuiGraphics guiGraphics, @NotNull DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player==null || mc.options.hideGui || player.isSpectator() || player.isCreative()) return;

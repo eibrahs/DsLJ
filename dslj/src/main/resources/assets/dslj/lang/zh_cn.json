@@ -1,5 +1,6 @@
 {
   "dslj.keybind.longjump": "长跃",
   "item.dslj.longjump_grant": "长跃赋能",
+  "item.dslj.longjump_grant.tooltip": "■§7 此物品赋予或剥夺龙类长跃的能力。使用不消耗。",
   "dslj.gui.longjump_grant_gained": "你感受到体内获得了长跃的力量。"
 }

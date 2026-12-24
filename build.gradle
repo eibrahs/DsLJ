@@ -18,7 +18,7 @@ subprojects {
     version = rootProject.version
 
     base {
-        archivesName = mod_id
+        archivesName = dslj_id
     }
     java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 

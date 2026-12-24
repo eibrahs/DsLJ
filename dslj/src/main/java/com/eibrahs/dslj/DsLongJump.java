@@ -25,6 +25,7 @@ public class DsLongJump {
         NeoForge.EVENT_BUS.register(this);
 
         modContainer.registerConfig(ModConfig.Type.COMMON,DsLJConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.CLIENT,DsLJConfig.SPEC_CLIENT);
     }
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event){

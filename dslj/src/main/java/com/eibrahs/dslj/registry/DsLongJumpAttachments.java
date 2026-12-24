@@ -15,6 +15,7 @@ public class DsLongJumpAttachments {
         "long_jump", ()->AttachmentType.builder(LongJump::createDefault)
                     .serialize(LongJump.CODEC)
                     .sync(LongJump.STREAM_CODEC)
+                    .copyOnDeath()
                     .build()
     );
 }

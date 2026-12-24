@@ -1,5 +1,6 @@
 {
   "dslj.keybind.longjump": "Long Jump",
   "item.dslj.longjump_grant": "LongJump Grant",
+  "item.dslj.longjump_grant.tooltip": "■§7 This item gives you dragon the ability to long jump. Unconsumed on use.",
   "dslj.gui.longjump_grant_gained": "You feel empowered with the ability to longjump."
 }

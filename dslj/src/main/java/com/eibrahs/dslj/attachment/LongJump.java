@@ -11,17 +11,21 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-import java.rmi.registry.Registry;
 
 public class LongJump {
+    public static final ResourceLocation modifier = DsLongJump.getResource("fall_protection");
     private static final float MAX_BOOST_TICK = 12;
     public static float JUMP_SCALE = 1.0f;
-    public static float MAX_JUMP_VAL = 200;
+    public static float MAX_JUMP_VAL = 200.0f;
+    public static float FOOD_COST = 0.005f;
+    public static double FALL_PROTECTION = 10.0;
     private float jump_val;
     private float boost_timer;
     LJState state;
@@ -82,7 +86,7 @@ public class LongJump {
     }
     public void tick(Player player){
         switch (state){
-            case LJState.OnGround -> onGround();
+            case LJState.OnGround -> onGround(player);
             case LJState.OnJump -> onJump(player);
             case LJState.OnAir -> onAir(player);
             case LJState.OnLand -> onLand(player);
@@ -93,8 +97,11 @@ public class LongJump {
         }
         if (player.isCreative()) jump_val=MAX_JUMP_VAL;
     }
-    private void onGround(){
-        if (jump_val < MAX_JUMP_VAL) jump_val ++;
+    private void onGround(Player player){
+        if (jump_val < MAX_JUMP_VAL) {
+            jump_val ++;
+            player.getFoodData().addExhaustion(FOOD_COST);
+        }
     }
     private void onJump(Player player){
         Vec3 movement = player.getDeltaMovement();
@@ -104,6 +111,7 @@ public class LongJump {
         player.setOnGround(false);
         player.setJumping(true);
         setDeltaMovement(player,new Vec3(movement.x,jumpStrength,movement.z));
+        player.getAttribute(Attributes.SAFE_FALL_DISTANCE).addOrUpdateTransientModifier(createModifier(FALL_PROTECTION));
     }
     private void onAir(Player player){
         if (boost_timer < MAX_BOOST_TICK && jump_val >=5) {
@@ -121,7 +129,9 @@ public class LongJump {
     private void onLand(Player player){
         boost_timer = 0;
         state = LJState.OnGround;
+        setDeltaMovement(player,player.getDeltaMovement().lerp(Vec3.ZERO,0.5));
         player.playSound(SoundEvents.HORSE_JUMP,0.6f,0.9f);
+        player.getAttribute(Attributes.SAFE_FALL_DISTANCE).removeModifier(modifier);
     }
     private Vec3 calculateMovementAcc(Player player){
         float t = boost_timer/MAX_BOOST_TICK;
@@ -141,6 +151,7 @@ public class LongJump {
         }
     }
     private void deboost(Player player){
+        boost_timer=MAX_BOOST_TICK;
         Vec3 movement = player.getDeltaMovement();
         Vec3 targetMovement = new Vec3(0.0,movement.y,0.0);
         setDeltaMovement(player,movement.lerp(targetMovement,0.1));
@@ -177,11 +188,14 @@ public class LongJump {
         if (!player.hasData(DsLongJumpAttachments.LONG_JUMP)) return;
         player.removeData(DsLongJumpAttachments.LONG_JUMP);
     }
+    public static AttributeModifier createModifier(double amount){
+        return new AttributeModifier(modifier, amount, AttributeModifier.Operation.ADD_VALUE);
+    }
     public boolean isFull(){
         return jump_val>= MAX_JUMP_VAL;
     }
-    public boolean isJumping(){
-        return state==LJState.OnAir;
+    public boolean isBoosting(){
+        return state==LJState.OnAir && boost_timer<MAX_BOOST_TICK;
     }
     public float getUICurrentBarRate(){
         return jump_val%100 / 100;
@@ -195,6 +209,8 @@ public class LongJump {
 
     public static void initConfig(){
         MAX_JUMP_VAL = DsLJConfig.LJ_MAX.getAsInt()*100.0f;
+        FALL_PROTECTION = DsLJConfig.LJ_FALL.getAsDouble();
         JUMP_SCALE = (float)DsLJConfig.LJ_SCALE.getAsDouble();
+        FOOD_COST = (float)DsLJConfig.LJ_FOOD.getAsDouble()*0.01f;
     }
 }

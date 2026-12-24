@@ -4,16 +4,22 @@
   "group": "dslj:longjump_grant",
   "key": {
     "#": {
-      "item": "minecraft:leather"
+      "tag": "c:leathers"
     },
     "*": {
       "item": "minecraft:wind_charge"
+    },
+    "d": {
+      "item": "dragonsurvival:elder_dragon_dust"
+    },
+    "c": {
+      "tag": "c:ingots/copper"
     }
   },
   "pattern": [
-    "###",
+    "ddd",
     "#*#",
-    "###"
+    "#c#"
   ],
   "result": {
     "id": "dslj:longjump_grant"

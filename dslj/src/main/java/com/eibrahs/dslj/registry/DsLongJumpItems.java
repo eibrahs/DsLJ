@@ -2,7 +2,6 @@ package com.eibrahs.dslj.registry;
 
 import com.eibrahs.dslj.DsLongJump;
 import com.eibrahs.dslj.item.LongJumpGrantItem;
-import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 

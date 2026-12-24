@@ -15,6 +15,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 @Mod(value = DsLongJump.ModId,dist = Dist.CLIENT)
 @EventBusSubscriber(modid = DsLongJump.ModId,value = Dist.CLIENT)
 public class DsLongJumpClient {
+    public static float FOV_SCALE = 1.35f;
     public DsLongJumpClient(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
     }
@@ -28,5 +29,8 @@ public class DsLongJumpClient {
                 DsLongJump.getResource("lj_bar"),
                 new LongJumpBarLayer()
         );
+    }
+    public static void initConfig(){
+        FOV_SCALE = (float)DsLJConfig.FOV_SCALE.getAsDouble();
     }
 }

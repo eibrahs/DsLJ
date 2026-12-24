@@ -1,7 +1,6 @@
 package com.eibrahs.dslj.client.event;
 
 import com.eibrahs.dslj.DsLongJump;
-import com.eibrahs.dslj.registry.DsLongJumpAttachments;
 import com.eibrahs.dslj.attachment.LongJump;
 import com.eibrahs.dslj.registry.DsLongJumpKeyMappings;
 import com.eibrahs.dslj.network.LongJumpPayload;
