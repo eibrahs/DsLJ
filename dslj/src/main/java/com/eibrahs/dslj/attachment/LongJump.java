@@ -1,10 +1,13 @@
 package com.eibrahs.dslj.attachment;
 
 import by.dragonsurvivalteam.dragonsurvival.common.capability.DragonStateProvider;
+import by.dragonsurvivalteam.dragonsurvival.common.entity.DragonEntity;
 import by.dragonsurvivalteam.dragonsurvival.registry.attachments.FlightData;
 import by.dragonsurvivalteam.dragonsurvival.registry.attachments.MovementData;
+import by.dragonsurvivalteam.dragonsurvival.registry.dragon.body.DragonBodies;
 import com.eibrahs.dslj.DsLJConfig;
 import com.eibrahs.dslj.DsLongJump;
+import com.eibrahs.dslj.network.LongJumpAnimationPayload;
 import com.eibrahs.dslj.registry.DsLongJumpAttachments;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -17,6 +20,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 
 public class LongJump {
@@ -70,9 +74,11 @@ public class LongJump {
     }
     public void startJump(Player player){
         if (!isDragon(player)) return;
-        if (FlightData.getData(player).areWingsSpread) return;
-        if (!player.onGround()) return;
+        if (isFlying(player)) return;
         if (state!=LJState.OnGround) return;
+        if (player.getFoodData().getFoodLevel() <= 6) return;
+        if (isSwimming(player)&& !isNorth(player)) return;
+        if (!player.onGround()&& !isNorth(player)) return;
         if (jump_val<=30) return;
         jump_val-=30;
         state = LJState.OnJump;
@@ -107,43 +113,46 @@ public class LongJump {
         Vec3 movement = player.getDeltaMovement();
         boost_timer = 0;
         state = LJState.OnAir;
-        double jumpStrength = getJumpStrength(player);
+        double jumpStrength = getJumpStrength(player) * (isNorth(player)&&isSwimming(player)?getGrowthScale(player)*3.5:1.2);
         player.setOnGround(false);
         player.setJumping(true);
         setDeltaMovement(player,new Vec3(movement.x,jumpStrength,movement.z));
         player.getAttribute(Attributes.SAFE_FALL_DISTANCE).addOrUpdateTransientModifier(createModifier(FALL_PROTECTION));
+        if (player.level().isClientSide) {
+            DragonEntity.DRAGONS_JUMPING.put(player.getId(), true);
+        }else {
+            PacketDistributor.sendToPlayersTrackingEntity(player, new LongJumpAnimationPayload(player.getId()));
+        }
     }
     private void onAir(Player player){
         if (boost_timer < MAX_BOOST_TICK && jump_val >=5) {
             boost(player);
         }else{
+            if(isSwimming(player)){
+                player.setJumping(false);
+                state = LJState.OnLand;
+            }
             deboost(player);
         }
-        if(player.swinging){
-            player.setJumping(false);
-        }
-        if (boost_timer>= MAX_BOOST_TICK && player.onGround()){
+        if (boost_timer>= MAX_BOOST_TICK && player.onGround() || isFlying(player)){
             state = LJState.OnLand;
         }
     }
     private void onLand(Player player){
         boost_timer = 0;
         state = LJState.OnGround;
-        setDeltaMovement(player,player.getDeltaMovement().lerp(Vec3.ZERO,0.5));
-        player.playSound(SoundEvents.HORSE_JUMP,0.6f,0.9f);
+        if (!isNorth(player))setDeltaMovement(player,player.getDeltaMovement().lerp(Vec3.ZERO,0.5));
+        if (!isSwimming(player)&&!isFlying(player)) {
+            if (!isNorth(player)) player.playSound(SoundEvents.HORSE_JUMP,0.6f,0.9f);
+            else player.playSound(SoundEvents.SLIME_JUMP_SMALL,0.6f,0.8f);
+        }
         player.getAttribute(Attributes.SAFE_FALL_DISTANCE).removeModifier(modifier);
-    }
-    private Vec3 calculateMovementAcc(Player player){
-        float t = boost_timer/MAX_BOOST_TICK;
-        double scale= getJumpStrength(player) * (1.0f - 0.5f * t) / 0.42 * (0.5f + 0.5f*player.getScale()) * JUMP_SCALE;
-        Vec3 forward = getForward(player).multiply(1.0f,0.0f,1.0f).normalize();
-
-        return forward.scale(0.2 * scale);
     }
     private void boost(Player player){
         Vec3 movementAcc = calculateMovementAcc(player);
         jump_val -= 5;
         boost_timer++;
+        if (isNorth(player)) boost_timer++;
 
         double speed = player.getDeltaMovement().multiply(1.0f,0.0f,1.0f).length();
         if (speed < 2 && movementAcc.length()!=0) {
@@ -151,11 +160,29 @@ public class LongJump {
         }
     }
     private void deboost(Player player){
-        boost_timer=MAX_BOOST_TICK;
+        boost_timer = MAX_BOOST_TICK;
         Vec3 movement = player.getDeltaMovement();
-        Vec3 targetMovement = new Vec3(0.0,movement.y,0.0);
-        setDeltaMovement(player,movement.lerp(targetMovement,0.1));
+        Vec3 targetMovement = new Vec3(0.0, movement.y, 0.0);
+        setDeltaMovement(player, movement.lerp(targetMovement, isNorth(player) ? 0.02 : 0.2));
         player.setJumping(false);
+    }
+    private Vec3 calculateMovementAcc(Player player){
+        float t = boost_timer/MAX_BOOST_TICK;
+        double scale= getJumpStrength(player) * (1.0f - 0.5f * t) / 0.42 * (0.5f + 0.5f*player.getScale()) * JUMP_SCALE * (isSwimming(player)?0.2f:1.0f);
+        Vec3 forward = getForward(player).multiply(1.0f,0.0f,1.0f).normalize();
+
+        return forward.scale(0.2 * scale);
+    }
+    private Vec3 getForward(Player player){
+        MovementData movementData = MovementData.getData(player);
+        Vec3 bodyForward = getBodyForward(player);
+        if (movementData.isFirstPerson){
+            return bodyForward.lerp(player.getForward(),0.5).normalize();
+        }
+        Vec3 movement = player.getDeltaMovement();
+        Vec3 moveVec = movementData.desiredMoveVec;
+        if (moveVec.length()==0 || (boost_timer<6 && movement.subtract(moveVec).length()>movement.length())) return bodyForward;
+        return moveVec.yRot((float) Math.toRadians(-player.getYRot()));
     }
     private static double getJumpStrength(Player player){
         return player.getAttributeValue(Attributes.JUMP_STRENGTH)+player.getJumpBoostPower();
@@ -166,19 +193,21 @@ public class LongJump {
     private static void addDeltaMovement(Player player,Vec3 movement){
         player.addDeltaMovement(movement);
     }
-    private static Vec3 getForward(Player player){
-        MovementData movementData = MovementData.getData(player);
-        if (movementData.isFirstPerson){
-            return player.getForward();
-        }
-        Vec3 movement = player.getDeltaMovement();
-        Vec3 hSpeed = movement.multiply(1,0,1);
-        Vec3 bodyForward = getBodyForward(player);
-        if (hSpeed.length()==0) return bodyForward;
-        return hSpeed.normalize().lerp(bodyForward,0.8).normalize();
-    }
     public static Vec3 getBodyForward(Player player) {
         return Vec3.directionFromRotation(0,(float)MovementData.getData(player).bodyYaw);
+    }
+    public static float getGrowthScale(Player player){
+        return 1.0f;
+    }
+    public static boolean isSwimming(Player player){
+        return (player.isInFluidType() && !player.onGround());
+        //return (!player.getEyeInFluidType().isAir() && !player.onGround());
+    }
+    public static boolean isNorth(Player player){
+        return DragonStateProvider.getData(player).body().is(DragonBodies.NORTH);
+    }
+    public static boolean isFlying(Player player){
+        return FlightData.getData(player).areWingsSpread;
     }
     public static void set(Player player){
         if (player.hasData(DsLongJumpAttachments.LONG_JUMP)) return;

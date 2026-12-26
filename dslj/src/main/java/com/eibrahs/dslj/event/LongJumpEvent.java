@@ -1,16 +1,19 @@
 package com.eibrahs.dslj.event;
 
+import by.dragonsurvivalteam.dragonsurvival.common.entity.DragonEntity;
 import by.dragonsurvivalteam.dragonsurvival.registry.DSCreativeTabs;
 import com.eibrahs.dslj.DsLJConfig;
 import com.eibrahs.dslj.DsLongJump;
 import com.eibrahs.dslj.DsLongJumpClient;
 import com.eibrahs.dslj.attachment.LongJump;
 import com.eibrahs.dslj.client.gui.LongJumpBarLayer;
+import com.eibrahs.dslj.network.LongJumpAnimationPayload;
 import com.eibrahs.dslj.network.LongJumpPayload;
 import com.eibrahs.dslj.registry.DsLongJumpItems;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -34,6 +37,9 @@ public class LongJumpEvent {
         if (null==lj) return;
         if (payload.isStart()) lj.startJump(player);
         else lj.stopBoost();
+    }
+    public static void handleLongJumpAnimation(LongJumpAnimationPayload longJumpAnimationPayload, IPayloadContext context) {
+        DragonEntity.DRAGONS_JUMPING.put(longJumpAnimationPayload.playerId(),true);
     }
 
     @SubscribeEvent
@@ -60,12 +66,16 @@ public class LongJumpEvent {
             event.accept(DsLongJumpItems.LONGJUMP_GRANT.get());
         }
     }
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOW)
     public static void onComputeFov(ComputeFovModifierEvent event) {
         Player player = event.getPlayer();
         LongJump lj = LongJump.getData(player);
         if (null==lj) return;
         if (!lj.isBoosting()) return;
-        event.setNewFovModifier(DsLongJumpClient.FOV_SCALE);
+        if (LongJump.isSwimming(player)) return;
+        if (LongJump.isNorth(player)) return;
+        float newFov = DsLongJumpClient.FOV_SCALE;
+        if (event.getNewFovModifier()> newFov) return;
+        event.setNewFovModifier(newFov);
     }
 }

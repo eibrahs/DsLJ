@@ -2,6 +2,7 @@ package com.eibrahs.dslj.registry;
 
 import com.eibrahs.dslj.DsLongJump;
 import com.eibrahs.dslj.event.LongJumpEvent;
+import com.eibrahs.dslj.network.LongJumpAnimationPayload;
 import com.eibrahs.dslj.network.LongJumpPayload;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -17,6 +18,11 @@ public class DsLongJumpPayloads {
                 LongJumpPayload.TYPE,
                 LongJumpPayload.STREAM_CODEC,
                 LongJumpEvent::handleLongJump
+        );
+        registrar.playToClient(
+                LongJumpAnimationPayload.TYPE,
+                LongJumpAnimationPayload.STREAM_CODEC,
+                LongJumpEvent::handleLongJumpAnimation
         );
     }
 }
