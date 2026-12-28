@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tfc"
+    }
+  ],
+  "category": "misc",
+  "group": "dslj:longjump_grant",
+  "key": {
+    "#": {
+      "tag": "c:leathers"
+    },
+    "*": {
+      "item": "tfc:bellows"
+    },
+    "d": {
+      "item": "dragonsurvival:elder_dragon_dust"
+    },
+    "c": {
+      "tag": "c:ingots/copper"
+    }
+  },
+  "pattern": [
+    "ddd",
+    "#*#",
+    "#c#"
+  ],
+  "result": {
+    "id": "dslj:longjump_grant"
+  },
+  "show_notification": true
+}

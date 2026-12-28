@@ -1,6 +1,5 @@
 package com.eibrahs.dslj.client.gui;
 
-import com.eibrahs.dslj.DsLJConfig;
 import com.eibrahs.dslj.DsLongJump;
 import com.eibrahs.dslj.attachment.LongJump;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -17,7 +16,6 @@ public class LongJumpBarLayer implements LayeredDraw.Layer{
     private static final ResourceLocation LJ_BAR = DsLongJump.getResource("hud/ljbar");
     public static final int Bar_Width = 40;
     public static final int Bar_Height = 2;
-    public static int Bar_Num;
     @Override
     public void render(@NotNull GuiGraphics guiGraphics, @NotNull DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
@@ -38,11 +36,12 @@ public class LongJumpBarLayer implements LayeredDraw.Layer{
                 GlStateManager.DestFactor.ZERO
         );
 
-        int bar_per_width = (Bar_Width-(Bar_Num-1))/Bar_Num;
+        int bar_num = lj.getUIBarNum();
+        int bar_per_width = (Bar_Width-(bar_num-1))/bar_num;
         int dx = x - Bar_Width/2;
         int full_bar_num = lj.getUIFullBarNum();
         float current_bar_rate = lj.getUICurrentBarRate();
-        for(int i=0;i<Bar_Num;i++){
+        for(int i=0;i<bar_num;i++){
             guiGraphics.blitSprite(LJ_BAR,dx+i*bar_per_width+i,y,bar_per_width,Bar_Height);
             if (i<full_bar_num) guiGraphics.blitSprite(LJ_BAR,dx+i*bar_per_width+i,y,bar_per_width,Bar_Height);
             else if(i==full_bar_num) guiGraphics.blitSprite(
@@ -53,8 +52,5 @@ public class LongJumpBarLayer implements LayeredDraw.Layer{
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
 
-    }
-    public static void initConfig(){
-        Bar_Num = DsLJConfig.LJ_MAX.getAsInt();
     }
 }

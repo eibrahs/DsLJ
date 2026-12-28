@@ -6,7 +6,6 @@ import com.eibrahs.dslj.DsLJConfig;
 import com.eibrahs.dslj.DsLongJump;
 import com.eibrahs.dslj.DsLongJumpClient;
 import com.eibrahs.dslj.attachment.LongJump;
-import com.eibrahs.dslj.client.gui.LongJumpBarLayer;
 import com.eibrahs.dslj.network.LongJumpAnimationPayload;
 import com.eibrahs.dslj.network.LongJumpPayload;
 import com.eibrahs.dslj.registry.DsLongJumpItems;
@@ -53,7 +52,6 @@ public class LongJumpEvent {
     private static void initConfig(ModConfigEvent event){
         if (event.getConfig().getSpec() == DsLJConfig.SPEC){
             LongJump.initConfig();
-            LongJumpBarLayer.initConfig();
         }
         if (event.getConfig().getSpec() == DsLJConfig.SPEC_CLIENT){
             DsLongJumpClient.initConfig();
@@ -73,8 +71,7 @@ public class LongJumpEvent {
         if (null==lj) return;
         if (!lj.isBoosting()) return;
         if (LongJump.isSwimming(player)) return;
-        if (LongJump.isNorth(player)) return;
-        float newFov = DsLongJumpClient.FOV_SCALE;
+        float newFov = 1.0f + DsLongJumpClient.FOV_SCALE * lj.getFovRate();
         if (event.getNewFovModifier()> newFov) return;
         event.setNewFovModifier(newFov);
     }
