@@ -2,5 +2,17 @@
   "dslj.keybind.longjump": "长跃",
   "item.dslj.longjump_grant": "长跃赋能",
   "item.dslj.longjump_grant.tooltip": "■§7 此物品赋予或剥夺龙类长跃的能力。使用不消耗。",
-  "dslj.gui.longjump_grant_gained": "你感受到体内获得了长跃的力量。"
+  "dslj.gui.longjump_grant_gained": "你感受到体内获得了长跃的力量。",
+
+  "dslj.configuration.common": "通用",
+  "dslj.configuration.center": "中央/默认体型",
+  "dslj.configuration.south": "南方体型",
+  "dslj.configuration.north": "北方体型",
+  "dslj.configuration.west": "西方体型",
+  "dslj.configuration.east": "东方体型",
+  "dslj.configuration.lj_food": "食物消耗倍率",
+  "dslj.configuration.body_diff": "启用身体差异",
+  "dslj.configuration.val_cost": "耐力消耗系数",
+  "dslj.configuration.val_res": "耐力恢复系数",
+  "dslj.configuration.val_max": "耐力条数量"
 }

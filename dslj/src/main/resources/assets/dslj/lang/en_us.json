@@ -2,5 +2,17 @@
   "dslj.keybind.longjump": "Long Jump",
   "item.dslj.longjump_grant": "LongJump Grant",
   "item.dslj.longjump_grant.tooltip": "■§7 This item gives you dragon the ability to long jump. Unconsumed on use.",
-  "dslj.gui.longjump_grant_gained": "You feel empowered with the ability to longjump."
+  "dslj.gui.longjump_grant_gained": "You feel empowered with the ability to longjump.",
+
+  "dslj.configuration.common": "common",
+  "dslj.configuration.center": "center/default body",
+  "dslj.configuration.south": "south body",
+  "dslj.configuration.north": "north body",
+  "dslj.configuration.west": "west body",
+  "dslj.configuration.east": "east body",
+  "dslj.configuration.lj_food": "food cost multiplier",
+  "dslj.configuration.body_diff": "enable body diff",
+  "dslj.configuration.val_cost": "stamina cost multiplier",
+  "dslj.configuration.val_res": "stamina recovery multiplier",
+  "dslj.configuration.val_max": "max stamina"
 }

@@ -2,7 +2,7 @@ package com.eibrahs.dslj.client.event;
 
 import com.eibrahs.dslj.DsLongJump;
 import com.eibrahs.dslj.attachment.LongJump;
-import com.eibrahs.dslj.registry.DsLongJumpKeyMappings;
+import com.eibrahs.dslj.registry.client.DsLongJumpKeyMappings;
 import com.eibrahs.dslj.network.LongJumpPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;

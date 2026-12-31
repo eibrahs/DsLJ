@@ -1,4 +1,4 @@
-package com.eibrahs.dslj.registry;
+package com.eibrahs.dslj.registry.client;
 
 import com.eibrahs.dslj.DsLongJump;
 import com.mojang.blaze3d.platform.InputConstants;
